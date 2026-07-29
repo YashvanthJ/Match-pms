@@ -62,7 +62,7 @@ export default function ReservationForm() {
     if (!roomId) e.roomId = 'Select a room';
     if (!checkIn) e.checkIn = 'Check-in date required';
     if (!checkOut) e.checkOut = 'Check-out date required';
-    else if (checkOut <= checkIn) e.checkOut = 'Check-out must be after check-in';
+    else if (checkOut < checkIn) e.checkOut = 'Check-out cannot be before check-in';
     if (!ratePlanId) e.ratePlan = 'Select a rate plan';
     setErrors(e);
     return Object.keys(e).length === 0;
