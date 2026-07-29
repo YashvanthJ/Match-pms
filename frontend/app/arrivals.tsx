@@ -11,9 +11,11 @@ import db from '@/src/store/db';
 import { useStore } from '@/src/store/context';
 import { useToast } from '@/src/components/Toast';
 import { currency, fmtDate, today } from '@/src/utils/date';
+import { buildRegCardHtml, buildRegCardText } from '@/src/utils/documents';
+import { printDocument } from '@/src/utils/print';
 
 export default function Arrivals() {
-  const { reservations, refresh } = useStore();
+  const { reservations, rooms, ratePlans, user, refresh } = useStore();
   const router = useRouter();
   const toast = useToast();
 
@@ -32,9 +34,16 @@ export default function Arrivals() {
     const r = reservations.find((x) => x.id === id);
     if (!r) return;
     await db.saveReservation({ id, status: 'checked_in', checkedInAt: new Date().toISOString() });
-    // Mark room as clean+occupied (housekeeping stays clean); no change
     await refresh();
-    toast.show(`${r.guestName} checked in`, 'success');
+    toast.show(`${r.guestName} checked in · printing reg card…`, 'success');
+    const updated = { ...r, status: 'checked_in' as const, checkedInAt: new Date().toISOString() };
+    const room = rooms.find((x) => x.id === r.roomId);
+    const ratePlan = ratePlans.find((x) => x.id === r.ratePlanId);
+    await printDocument({
+      title: 'Registration Card',
+      html: buildRegCardHtml({ reservation: updated, room, ratePlan, staff: user?.displayName || 'Front Desk' }),
+      text: buildRegCardText({ reservation: updated, room, ratePlan, staff: user?.displayName || 'Front Desk' }),
+    });
   };
 
   const markNoShow = async (id: string) => {

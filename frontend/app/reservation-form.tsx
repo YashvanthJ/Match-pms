@@ -217,7 +217,11 @@ export default function ReservationForm() {
     if (!editing) return;
     await db.saveReservation({ id: editing.id, status: 'checked_in', checkedInAt: new Date().toISOString() });
     await refresh();
-    toast.show('Guest checked in', 'success');
+    toast.show('Guest checked in · printing reg card…', 'success');
+    // Auto-print registration card immediately after check-in
+    const updated = { ...editing, status: 'checked_in' as const, checkedInAt: new Date().toISOString() };
+    const p = { reservation: updated, room, ratePlan, staff: user?.displayName || 'Front Desk' };
+    await printDocument({ title: 'Registration Card', html: buildRegCardHtml(p), text: buildRegCardText(p) });
   };
   const checkOut_ = async () => {
     if (!editing) return;
