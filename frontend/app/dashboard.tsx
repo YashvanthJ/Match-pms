@@ -74,9 +74,7 @@ export default function Dashboard() {
     const oo = rooms.filter((r) => r.status === 'out_of_order' || r.status === 'maintenance').length;
     const dirty = rooms.filter((r) => r.status === 'dirty').length;
     const clean = rooms.filter((r) => r.status === 'clean').length;
-    const smoking = rooms.filter((r) => r.smoking).length;
-    const nonSmoking = rooms.filter((r) => !r.smoking).length;
-    const accessible = rooms.filter((r) => r.accessible).length;
+    const taxExempt = rooms.filter((r) => r.taxExempt).length;
 
     const inHouseRes = reservations.filter(
       (r) => r.status === 'checked_in' && isBetween(t, r.checkIn, r.checkOut),
@@ -106,7 +104,7 @@ export default function Dashboard() {
     const unreadReminders = reminders.filter((r) => !r.read).length;
 
     return {
-      totalRooms, oo, dirty, clean, smoking, nonSmoking, accessible,
+      totalRooms, oo, dirty, clean, taxExempt,
       inHouse: inHouseRes.length, stayOvers, arrivalsTotal: arrivals.length, arrivalsCheckedIn,
       departuresTotal: departures.length, checkedOut,
       sold, available, bookedToday,
@@ -188,10 +186,10 @@ export default function Dashboard() {
         </Section>
 
         <Section title="Rooms">
-          <Metric testID="metric-smoking" label="Smoking" value={String(stats.smoking)} icon="flame-outline" tint={colors.warning} />
-          <Metric testID="metric-nonsmoking" label="Non-Smoking" value={String(stats.nonSmoking)} icon="leaf-outline" tint={colors.success} />
-          <Metric testID="metric-accessible" label="Accessible" value={String(stats.accessible)} icon="accessibility-outline" />
-          <Metric testID="metric-maintenance" label="Maintenance" value={String(stats.oo)} icon="construct-outline" tint={colors.warning} />
+          <Metric testID="metric-clean" label="Clean" value={String(stats.clean)} icon="checkmark-done-outline" tint={colors.success} onPress={() => router.push('/rooms')} />
+          <Metric testID="metric-dirty2" label="Dirty" value={String(stats.dirty)} icon="water-outline" tint={colors.error} onPress={() => router.push('/rooms')} />
+          <Metric testID="metric-taxexempt" label="Tax Exempt" value={String(stats.taxExempt)} icon="ribbon-outline" />
+          <Metric testID="metric-maintenance" label="Maintenance / OOO" value={String(stats.oo)} icon="construct-outline" tint={colors.warning} />
         </Section>
 
         <Section title="Other Activity">

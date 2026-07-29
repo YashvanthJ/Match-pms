@@ -1,10 +1,13 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import db, {
+  DNRGuest,
   HouseAccount,
+  NightAuditLog,
   RatePlan,
   Reminder,
   Reservation,
   Room,
+  Shift,
   User,
 } from './db';
 
@@ -16,6 +19,10 @@ type Ctx = {
   ratePlans: RatePlan[];
   houseAccounts: HouseAccount[];
   reminders: Reminder[];
+  dnr: DNRGuest[];
+  shifts: Shift[];
+  currentShift: Shift | null;
+  audits: NightAuditLog[];
   refresh: () => Promise<void>;
   refreshUser: () => Promise<void>;
   login: (username: string, password: string) => Promise<User | null>;
@@ -32,20 +39,32 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [ratePlans, setRatePlans] = useState<RatePlan[]>([]);
   const [houseAccounts, setHouseAccounts] = useState<HouseAccount[]>([]);
   const [reminders, setReminders] = useState<Reminder[]>([]);
+  const [dnr, setDnr] = useState<DNRGuest[]>([]);
+  const [shifts, setShifts] = useState<Shift[]>([]);
+  const [currentShift, setCurrentShift] = useState<Shift | null>(null);
+  const [audits, setAudits] = useState<NightAuditLog[]>([]);
 
   const refresh = useCallback(async () => {
-    const [r, res, rp, ha, rm] = await Promise.all([
+    const [r, res, rp, ha, rm, dn, sh, cs, au] = await Promise.all([
       db.getRooms(),
       db.getReservations(),
       db.getRatePlans(),
       db.getHouseAccounts(),
       db.getReminders(),
+      db.getDNR(),
+      db.getShifts(),
+      db.currentOpenShift(),
+      db.getNightAudits(),
     ]);
     setRooms(r);
     setReservations(res);
     setRatePlans(rp);
     setHouseAccounts(ha);
     setReminders(rm);
+    setDnr(dn);
+    setShifts(sh);
+    setCurrentShift(cs);
+    setAudits(au);
   }, []);
 
   const refreshUser = useCallback(async () => {
@@ -75,7 +94,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <StoreContext.Provider
-      value={{ ready, user, rooms, reservations, ratePlans, houseAccounts, reminders, refresh, refreshUser, login, logout }}
+      value={{ ready, user, rooms, reservations, ratePlans, houseAccounts, reminders, dnr, shifts, currentShift, audits, refresh, refreshUser, login, logout }}
     >
       {children}
     </StoreContext.Provider>

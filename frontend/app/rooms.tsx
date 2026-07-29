@@ -99,8 +99,9 @@ export default function Rooms() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.type}>{item.type}</Text>
                   <Text style={styles.meta}>
-                    Floor {item.floor} · {item.smoking ? 'Smoking' : 'Non-Smoking'}
-                    {item.accessible ? ' · Accessible' : ''}
+                    Floor {item.floor}
+                    {item.taxExempt ? ' · Tax Exempt' : ` · Tax ${(item.stateTax + item.cityTax + item.countyTax).toFixed(1)}%`}
+                    {item.barRate ? ` · BAR $${item.barRate.toFixed(0)}` : ''}
                   </Text>
                 </View>
                 <View style={{ alignItems: 'flex-end' }}>

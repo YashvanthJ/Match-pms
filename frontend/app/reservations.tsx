@@ -46,7 +46,9 @@ export default function Reservations() {
         (r) =>
           r.guestName.toLowerCase().includes(s) ||
           r.confirmationCode.toLowerCase().includes(s) ||
-          r.roomNumber.toLowerCase().includes(s),
+          r.roomNumber.toLowerCase().includes(s) ||
+          (r.phone || '').toLowerCase().includes(s) ||
+          (r.email || '').toLowerCase().includes(s),
       );
     }
     return l.slice().sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
@@ -71,7 +73,7 @@ export default function Reservations() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder="Guest, room, or code"
+            placeholder="Guest, room, code, phone, or email"
             placeholderTextColor={colors.muted}
             style={styles.searchInput}
             testID="reservations-search"
@@ -122,9 +124,10 @@ export default function Reservations() {
               style={styles.card}
             >
               <View style={styles.rowTop}>
+                <View style={[styles.dot, { backgroundColor: item.dnr ? colors.error : '#3B7DDD' }]} testID={item.dnr ? `dot-dnr-${item.id}` : `dot-regular-${item.id}`} />
                 <View style={{ flex: 1 }}>
                   <Text style={styles.name} numberOfLines={1}>{item.guestName || 'Unnamed guest'}</Text>
-                  <Text style={styles.code}>{item.confirmationCode}</Text>
+                  <Text style={styles.code}>{item.confirmationCode}{item.phone ? ' · ' + item.phone : ''}</Text>
                 </View>
                 <StatusBadge status={item.status} />
               </View>
@@ -200,6 +203,7 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
   },
   rowTop: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  dot: { width: 10, height: 10, borderRadius: 5 },
   name: { fontSize: 16, fontWeight: '700', color: colors.onSurface },
   code: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 2, letterSpacing: 0.5 },
   rowMid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md, marginTop: spacing.sm },

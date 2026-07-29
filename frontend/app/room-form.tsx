@@ -10,7 +10,7 @@ import db, { Room, RoomStatus } from '@/src/store/db';
 import { useStore } from '@/src/store/context';
 import { useToast } from '@/src/components/Toast';
 
-const TYPES: Room['type'][] = ['Single', 'Double', 'Suite', 'Deluxe'];
+const TYPES: Room['type'][] = ['Single', 'Double', 'Queen', 'King', 'Suite', 'Deluxe'];
 const STATUSES: RoomStatus[] = ['clean', 'dirty', 'out_of_order', 'maintenance'];
 
 export default function RoomForm() {
@@ -25,30 +25,30 @@ export default function RoomForm() {
   const [type, setType] = useState<Room['type']>(editing?.type || 'Single');
   const [floor, setFloor] = useState(String(editing?.floor ?? 1));
   const [baseRate, setBaseRate] = useState(String(editing?.baseRate ?? 100));
-  const [smoking, setSmoking] = useState(!!editing?.smoking);
-  const [accessible, setAccessible] = useState(!!editing?.accessible);
+  const [barRate, setBarRate] = useState(String(editing?.barRate ?? editing?.baseRate ?? 149));
+  const [stateTax, setStateTax] = useState(String(editing?.stateTax ?? 6));
+  const [cityTax, setCityTax] = useState(String(editing?.cityTax ?? 3));
+  const [countyTax, setCountyTax] = useState(String(editing?.countyTax ?? 1));
+  const [taxExempt, setTaxExempt] = useState(!!editing?.taxExempt);
   const [status, setStatus] = useState<RoomStatus>(editing?.status || 'clean');
   const [notes, setNotes] = useState(editing?.notes || '');
   const [numberError, setNumberError] = useState<string | null>(null);
 
   const save = async () => {
-    if (!number.trim()) {
-      setNumberError('Room number required');
-      return;
-    }
+    if (!number.trim()) { setNumberError('Room number required'); return; }
     const dup = rooms.find((r) => r.number.trim().toLowerCase() === number.trim().toLowerCase() && r.id !== editing?.id);
-    if (dup) {
-      setNumberError('Room number already exists');
-      return;
-    }
+    if (dup) { setNumberError('Room number already exists'); return; }
     await db.saveRoom({
       id: editing?.id,
       number: number.trim(),
       type,
       floor: parseInt(floor) || 1,
       baseRate: parseFloat(baseRate) || 0,
-      smoking,
-      accessible,
+      barRate: parseFloat(barRate) || 0,
+      stateTax: parseFloat(stateTax) || 0,
+      cityTax: parseFloat(cityTax) || 0,
+      countyTax: parseFloat(countyTax) || 0,
+      taxExempt,
       status,
       notes,
     });
@@ -65,28 +65,18 @@ export default function RoomForm() {
     router.back();
   };
 
+  const totalTax = taxExempt ? 0 : (parseFloat(stateTax) || 0) + (parseFloat(cityTax) || 0) + (parseFloat(countyTax) || 0);
+
   return (
     <AppShell title={editing ? 'Edit Room' : 'New Room'}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxxl }} keyboardShouldPersistTaps="handled">
-          <FormField
-            testID="room-number-input"
-            label="Room number *"
-            value={number}
-            onChangeText={(v) => { setNumber(v); setNumberError(null); }}
-            error={numberError || undefined}
-            placeholder="101"
-          />
+          <FormField testID="room-number-input" label="Room number *" value={number} onChangeText={(v) => { setNumber(v); setNumberError(null); }} error={numberError || undefined} placeholder="101" />
 
           <Text style={styles.section}>Type</Text>
           <View style={styles.chipRow}>
             {TYPES.map((t) => (
-              <Pressable
-                key={t}
-                testID={`room-type-${t}`}
-                onPress={() => setType(t)}
-                style={[styles.chip, type === t && styles.chipActive]}
-              >
+              <Pressable key={t} testID={`room-type-${t}`} onPress={() => setType(t)} style={[styles.chip, type === t && styles.chipActive]}>
                 <Text style={[styles.chipText, type === t && styles.chipTextActive]}>{t}</Text>
               </Pressable>
             ))}
@@ -100,25 +90,42 @@ export default function RoomForm() {
               <FormField testID="room-baserate-input" label="Base rate ($)" value={baseRate} onChangeText={setBaseRate} keyboardType="decimal-pad" />
             </View>
           </View>
+          <FormField testID="room-barrate-input" label="Bar rate ($) — rack / best available" value={barRate} onChangeText={setBarRate} keyboardType="decimal-pad" />
 
+          <Text style={styles.section}>Taxes</Text>
           <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>Smoking</Text>
-            <Switch value={smoking} onValueChange={setSmoking} thumbColor={smoking ? colors.brandPrimary : undefined} testID="room-smoking" />
+            <Text style={styles.switchLabel}>Tax exempt</Text>
+            <Switch value={taxExempt} onValueChange={setTaxExempt} thumbColor={taxExempt ? colors.brandPrimary : undefined} testID="room-tax-exempt" />
           </View>
-          <View style={styles.switchRow}>
-            <Text style={styles.switchLabel}>Accessible</Text>
-            <Switch value={accessible} onValueChange={setAccessible} thumbColor={accessible ? colors.brandPrimary : undefined} testID="room-accessible" />
-          </View>
+          {!taxExempt ? (
+            <>
+              <View style={{ flexDirection: 'row', gap: spacing.md }}>
+                <View style={{ flex: 1 }}>
+                  <FormField testID="room-state-tax" label="State tax %" value={stateTax} onChangeText={setStateTax} keyboardType="decimal-pad" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <FormField testID="room-city-tax" label="City tax %" value={cityTax} onChangeText={setCityTax} keyboardType="decimal-pad" />
+                </View>
+                <View style={{ flex: 1 }}>
+                  <FormField testID="room-county-tax" label="County tax %" value={countyTax} onChangeText={setCountyTax} keyboardType="decimal-pad" />
+                </View>
+              </View>
+              <View style={styles.taxSummary}>
+                <Text style={styles.taxSummaryLabel}>Combined tax rate</Text>
+                <Text style={styles.taxSummaryValue}>{totalTax.toFixed(2)}%</Text>
+              </View>
+            </>
+          ) : (
+            <View style={styles.taxExemptBox}>
+              <Ionicons name="checkmark-circle" size={16} color={colors.success} />
+              <Text style={styles.taxExemptText}>No taxes will be applied to this room.</Text>
+            </View>
+          )}
 
           <Text style={styles.section}>Housekeeping status</Text>
           <View style={styles.chipRow}>
             {STATUSES.map((s) => (
-              <Pressable
-                key={s}
-                testID={`room-status-${s}`}
-                onPress={() => setStatus(s)}
-                style={[styles.chip, status === s && styles.chipActive]}
-              >
+              <Pressable key={s} testID={`room-status-${s}`} onPress={() => setStatus(s)} style={[styles.chip, status === s && styles.chipActive]}>
                 <Text style={[styles.chipText, status === s && styles.chipTextActive]}>
                   {s === 'out_of_order' ? 'OOO' : s === 'maintenance' ? 'Maintenance' : s === 'clean' ? 'Clean' : 'Dirty'}
                 </Text>
@@ -154,6 +161,11 @@ const styles = StyleSheet.create({
   chipTextActive: { color: colors.brandPrimary },
   switchRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: spacing.md, borderTopWidth: 1, borderTopColor: colors.divider },
   switchLabel: { fontSize: 14, fontWeight: '600', color: colors.onSurface },
+  taxSummary: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', padding: spacing.md, borderRadius: radius.md, backgroundColor: colors.brandTertiary, marginTop: spacing.sm },
+  taxSummaryLabel: { color: colors.onBrandTertiary, fontSize: 13, fontWeight: '600' },
+  taxSummaryValue: { color: colors.brandPrimary, fontSize: 16, fontWeight: '800' },
+  taxExemptBox: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: spacing.md, borderRadius: radius.md, backgroundColor: '#E8F1EA' },
+  taxExemptText: { color: '#2E5C36', fontSize: 12, fontWeight: '600' },
   primary: { backgroundColor: colors.brandPrimary, borderRadius: radius.md, paddingVertical: 16, alignItems: 'center', marginTop: spacing.lg },
   primaryText: { color: colors.onBrandPrimary, fontSize: 16, fontWeight: '700' },
   destructive: { flexDirection: 'row', gap: 8, alignItems: 'center', justifyContent: 'center', paddingVertical: spacing.md, marginTop: spacing.md, borderWidth: 1, borderColor: colors.error, borderRadius: radius.md },
