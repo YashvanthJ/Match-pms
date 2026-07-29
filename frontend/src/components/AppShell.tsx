@@ -27,6 +27,7 @@ const NAV: Nav[] = [
   { label: 'Rate Plans', route: '/rate-plans', icon: 'pricetag-outline' },
   { label: 'House Accounts', route: '/house-accounts', icon: 'wallet-outline' },
   { label: 'Reminders', route: '/reminders', icon: 'notifications-outline' },
+  { label: 'Data Backup', route: '/backup', icon: 'cloud-outline' },
 ];
 
 export default function AppShell({

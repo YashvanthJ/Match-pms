@@ -11,6 +11,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 
 import AppShell from '@/src/components/AppShell';
+import DaySummaryModal from '@/src/components/DaySummaryModal';
 import { colors, radius, shadow, spacing } from '@/src/theme';
 import { useStore } from '@/src/store/context';
 import { currency, fmtDateLong, isBetween, today } from '@/src/utils/date';
@@ -54,9 +55,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 }
 
 export default function Dashboard() {
-  const { rooms, reservations, houseAccounts, reminders, refresh } = useStore();
+  const { rooms, reservations, houseAccounts, reminders, user, refresh } = useStore();
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
+  const [showSummary, setShowSummary] = useState(false);
 
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
@@ -119,14 +121,23 @@ export default function Dashboard() {
   }, [rooms, reservations, houseAccounts, reminders]);
 
   const NewResBtn = (
-    <Pressable
-      onPress={() => router.push('/reservation-form')}
-      testID="new-reservation-header-button"
-      style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.85 }]}
-    >
-      <Ionicons name="add" size={18} color={colors.onBrandPrimary} />
-      <Text style={styles.headerBtnText}>New</Text>
-    </Pressable>
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      <Pressable
+        onPress={() => setShowSummary(true)}
+        testID="day-summary-open-button"
+        style={({ pressed }) => [styles.headerBtnGhost, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="document-text-outline" size={18} color={colors.brandPrimary} />
+      </Pressable>
+      <Pressable
+        onPress={() => router.push('/reservation-form')}
+        testID="new-reservation-header-button"
+        style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.85 }]}
+      >
+        <Ionicons name="add" size={18} color={colors.onBrandPrimary} />
+        <Text style={styles.headerBtnText}>New</Text>
+      </Pressable>
+    </View>
   );
 
   return (
@@ -189,7 +200,32 @@ export default function Dashboard() {
           <Metric testID="metric-ha" label="House Accounts" value={String(stats.houseAccountsCount)} icon="briefcase-outline" onPress={() => router.push('/house-accounts')} />
           <Metric testID="metric-reminders" label="Reminders" value={String(stats.remindersCount)} hint={`Unread: ${stats.unreadReminders}`} icon="notifications-outline" tint={colors.warning} onPress={() => router.push('/reminders')} />
         </Section>
+
+        <Pressable
+          onPress={() => setShowSummary(true)}
+          testID="day-summary-cta"
+          style={styles.summaryCta}
+        >
+          <View style={styles.summaryCtaIcon}>
+            <Ionicons name="document-text" size={20} color={colors.brandPrimary} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.summaryCtaTitle}>Generate shift handover</Text>
+            <Text style={styles.summaryCtaSub}>Copy, email, or share today's KPIs with owners.</Text>
+          </View>
+          <Ionicons name="chevron-forward" size={20} color={colors.onSurfaceTertiary} />
+        </Pressable>
       </ScrollView>
+
+      <DaySummaryModal
+        visible={showSummary}
+        onClose={() => setShowSummary(false)}
+        rooms={rooms}
+        reservations={reservations}
+        houseAccounts={houseAccounts}
+        reminders={reminders}
+        preparedBy={user?.displayName}
+      />
     </AppShell>
   );
 }
@@ -235,5 +271,35 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.md,
     paddingVertical: 8,
   },
+  headerBtnGhost: {
+    width: 36,
+    height: 36,
+    borderRadius: radius.pill,
+    borderWidth: 1,
+    borderColor: colors.brandPrimary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   headerBtnText: { color: colors.onBrandPrimary, fontWeight: '700', marginLeft: 4, fontSize: 13 },
+  summaryCta: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+    marginTop: spacing.xl,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSecondary,
+    borderWidth: 1,
+    borderColor: colors.divider,
+  },
+  summaryCtaIcon: {
+    width: 40,
+    height: 40,
+    borderRadius: radius.md,
+    backgroundColor: colors.brandTertiary,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  summaryCtaTitle: { fontSize: 14, fontWeight: '700', color: colors.onSurface },
+  summaryCtaSub: { fontSize: 12, color: colors.onSurfaceTertiary, marginTop: 2 },
 });
