@@ -1,0 +1,126 @@
+{
+  "app_name": "StarMax-PMS",
+  "personality": "1 iOS-Native Clean",
+  "personality_one_liner": "A highly functional, calm, and trustworthy operational hub using sage green and structured iOS rhythms to keep hotel staff focused.",
+  "color": {
+    "surface": "#F9F9F8", "onSurface": "#1C1C1C",
+    "surfaceSecondary": "#FFFFFF", "onSurfaceSecondary": "#1C1C1C",
+    "surfaceTertiary": "#F0F0EE", "onSurfaceTertiary": "#4A4A4A",
+    "surfaceInverse": "#2B2B2B", "onSurfaceInverse": "#FFFFFF",
+    "brand": "#4A6051",
+    "brandPrimary": "#4A6051", "onBrandPrimary": "#FFFFFF",
+    "brandSecondary": "#768D7B", "onBrandSecondary": "#FFFFFF",
+    "brandTertiary": "#E2EAE4", "onBrandTertiary": "#2E3A32",
+    "success": "#3E7246", "onSuccess": "#FFFFFF",
+    "warning": "#C27A29", "onWarning": "#FFFFFF",
+    "error": "#B24040", "onError": "#FFFFFF",
+    "border": "#E5E5E5", "borderStrong": "#CCCCCC", "divider": "#EBEBEB",
+    "dark": {
+      "surface": "#121413", "onSurface": "#F0F0F0",
+      "surfaceSecondary": "#1C1F1E", "onSurfaceSecondary": "#F0F0F0",
+      "surfaceTertiary": "#2A2E2C", "onSurfaceTertiary": "#A0A0A0",
+      "surfaceInverse": "#EAEAEA", "onSurfaceInverse": "#121212",
+      "brand": "#5E7A65",
+      "brandPrimary": "#5E7A65", "onBrandPrimary": "#FFFFFF",
+      "brandSecondary": "#88A08E", "onBrandSecondary": "#FFFFFF",
+      "brandTertiary": "#2B3830", "onBrandTertiary": "#DCE4E4",
+      "success": "#4A8A54", "onSuccess": "#FFFFFF",
+      "warning": "#D68F3E", "onWarning": "#FFFFFF",
+      "error": "#D15656", "onError": "#FFFFFF",
+      "border": "#333333", "borderStrong": "#4D4D4D", "divider": "#262626"
+    }
+  },
+  "typography": {
+    "displayFontFamily": "Plus Jakarta Sans",
+    "textFontFamily": "Geist",
+    "scale": { "sm": 12, "base": 14, "lg": 16, "xl": 20, "2xl": 24 }
+  },
+  "spacing": { 
+    "rule": "Generous iOS-native padding. Use md (12pt) and lg (16pt) around content. Empty halves of the screen = broken layout.", 
+    "xs": 4, "sm": 8, "md": 12, "lg": 16, "xl": 24, "2xl": 32, "3xl": 48 
+  },
+  "radius_tokens": { "sm": 6, "md": 12, "lg": 20, "pill": 999 },
+  "shadow_tier": 1,
+  "navigation": "drawer",
+  "icon_set": "Ionicons",
+  "glassmorphism": {
+    "enabled": true,
+    "do's": ["Sticky headers over scrolling content", "Bottom-sheet drag handles", "Featured KPI cards in dashboard"],
+    "dont's": ["Form fields", "List rows", "Body content regions"]
+  },
+  "platform_libraries": {
+    "glass": {
+      "ios": "expo-glass-effect",
+      "android": "expo-blur",
+      "low_end_android_fallback": "solid surfaceSecondary"
+    },
+    "image": "expo-image",
+    "blur": "expo-blur",
+    "bottom_sheet": "@gorhom/bottom-sheet",
+    "animation": "react-native-reanimated",
+    "gesture": "react-native-gesture-handler"
+  },
+  "screens": [
+    { 
+      "name": "Login", 
+      "purpose": "Simple staff authentication screen.", 
+      "states": { "loading": "Centered spinner", "empty": "N/A", "error": "Red banner: 'Invalid credentials. Please try again.'" },
+      "layout": "Hero image at the top with a bottom-heavy gradient scrim, followed by logo and login form. Submit sticky at bottom."
+    },
+    { 
+      "name": "Dashboard", 
+      "purpose": "Mission control for hotel operations, showing live KPIs and tasks.", 
+      "states": { "loading": "Skeleton of KPI cards", "empty": "Illustration + 'No data recorded for today'", "error": "Readable message + Retry button" },
+      "layout": "Top hero metric (e.g., Occupancy %). Below, a horizontally scrolling row of 3-4 compact KPI cards (RevPAR, ADR). Below that, a 2-column grid for Arrivals, Departures, Dirty Rooms, and Available Rooms."
+    },
+    { 
+      "name": "Arrivals", 
+      "purpose": "Manage guests arriving today.", 
+      "states": { "loading": "List row skeletons", "empty": "Illustration + 'No arrivals scheduled today'", "error": "Readable message + Retry" },
+      "layout": "Vertical list of cards. Each card has Guest Name, Room Type, and a prominent 'Check In' primary button on the right."
+    },
+    { 
+      "name": "Rooms", 
+      "purpose": "Manage housekeeping status and room types.", 
+      "states": { "loading": "List row skeletons", "empty": "Illustration + 'No rooms configured'", "error": "Readable message + Retry" },
+      "layout": "Search/filter pinned at the top. List of room cards showing status badge (Dirty/Clean/OOO) and type (Smoking/Accessible)."
+    },
+    { 
+      "name": "Reservations", 
+      "purpose": "Manage and create hotel bookings.", 
+      "states": { "loading": "List row skeletons", "empty": "Illustration + 'No upcoming reservations'", "error": "Readable message + Retry" },
+      "layout": "Search bar at top. List of reservation cards. A floating action button (FAB) for 'New Reservation'."
+    }
+  ],
+  "images": {
+    "login_hero": { 
+      "url": "https://images.unsplash.com/photo-1637730827702-de34e9ae4ede", 
+      "alt": "Modern hotel lobby architecture" 
+    },
+    "empty_rooms": { 
+      "url": "https://images.unsplash.com/photo-1630699376059-b781970715b1?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjAzMzl8MHwxfHNlYXJjaHwxfHxlbXB0eSUyMG1vZGVybiUyMGJlZCUyMHJvb218ZW58MHx8fHwxNzg1Mjk3Mzc4fDA&ixlib=rb-4.1.0&q=85", 
+      "alt": "Empty modern hotel room" 
+    },
+    "empty_dashboard": {
+      "url": "https://images.unsplash.com/photo-1575318633968-0383e7d07ca0?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NTY2NjZ8MHwxfHNlYXJjaHwyfHxjbGVhbiUyMG9yZ2FuaXplZCUyMG1vZGVybiUyMGRlc2t8ZW58MHx8fHwxNzgzNjk2NjYxfDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Clean organized desk"
+    },
+    "empty_arrivals": {
+      "url": "https://images.unsplash.com/photo-1572987668898-0082f2567a11?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1ODF8MHwxfHNlYXJjaHwxfHxjb25jaWVyZ2UlMjBob3RlbCUyMGtleXMlMjBsdXh1cnl8ZW58MHx8fHwxNzg0MTg5NzI0fDA&ixlib=rb-4.1.0&q=85",
+      "alt": "Elegant hotel keys"
+    }
+  },
+  "instructions_to_main_agent": [
+    "Implement the '1 iOS-Native Clean' personality with a professional Sage Green ('#4A6051') palette instead of the AI-default navy/blue, maintaining high contrast and trust.",
+    "Use a custom Drawer Navigation setup (since there are 11 modules). Ensure the active drawer item uses a 'brandTertiary' background with 'brandPrimary' text/icon.",
+    "Dashboard must follow the hierarchy found in research: Top Hero Metric -> Horizontal scrolling KPI row -> 2-col summary grid. Do not just stack full-width cards.",
+    "Whenever displaying text over an image (like the Login hero image), you MUST use a vertical gradient scrim layer (transparent to >=70% surfaceInverse) behind the text to ensure WCAG AA readability.",
+    "Ensure all data lists have proper empty states using the provided imagery (fallback to illustrations if necessary) with full-screen flex layout and a clear message.",
+    "All primary CTAs inside forms or long scrollable screens must be sticky at the bottom using KeyboardAvoidingView and safe area padding."
+  ],
+  "haptics": {
+    "button_press": "light",
+    "drawer_toggle": "medium",
+    "check_in_out_action": "success"
+  }
+}
