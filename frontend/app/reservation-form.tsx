@@ -216,7 +216,7 @@ export default function ReservationForm() {
     const saved = await db.saveReservation(payload);
     await refresh();
     toast.show(editing ? 'Reservation updated' : 'Reservation created', 'success');
-    if (!editing) router.replace({ pathname: '/reservation-form', params: { id: saved.id, tab: 'folio' } });
+    router.replace('/dashboard');
   };
 
   const checkIn_ = async () => {

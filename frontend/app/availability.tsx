@@ -14,11 +14,20 @@ export default function Availability() {
   const { rooms, reservations, refresh } = useStore();
   const router = useRouter();
   const [offset, setOffset] = useState(0); // day offset
+  const [sortBy, setSortBy] = useState<'number' | 'floor' | 'type'>('number');
 
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   const start = dayjs().add(offset, 'day').startOf('day');
   const days = useMemo(() => Array.from({ length: 7 }, (_, i) => start.add(i, 'day')), [start]);
+
+  const sortedRooms = useMemo(() => {
+    const copy = rooms.slice();
+    if (sortBy === 'floor') copy.sort((a, b) => a.floor - b.floor || a.number.localeCompare(b.number, undefined, { numeric: true }));
+    else if (sortBy === 'type') copy.sort((a, b) => a.type.localeCompare(b.type) || a.number.localeCompare(b.number, undefined, { numeric: true }));
+    else copy.sort((a, b) => a.number.localeCompare(b.number, undefined, { numeric: true }));
+    return copy;
+  }, [rooms, sortBy]);
 
   const cellStatus = (roomId: string, day: dayjs.Dayjs) => {
     const room = rooms.find((r) => r.id === roomId);
@@ -80,6 +89,22 @@ export default function Availability() {
             </Pressable>
           </View>
 
+          <View style={styles.sortRow}>
+            <Text style={styles.sortLabel}>Sort by</Text>
+            {(['number', 'floor', 'type'] as const).map((k) => (
+              <Pressable
+                key={k}
+                onPress={() => setSortBy(k)}
+                testID={`sort-${k}`}
+                style={[styles.sortChip, sortBy === k && styles.sortChipActive]}
+              >
+                <Text style={[styles.sortChipText, sortBy === k && styles.sortChipTextActive]}>
+                  {k === 'number' ? 'Room #' : k === 'floor' ? 'Floor' : 'Type'}
+                </Text>
+              </Pressable>
+            ))}
+          </View>
+
           <ScrollView horizontal showsHorizontalScrollIndicator={false}>
             <View>
               <View style={styles.headerRow}>
@@ -94,11 +119,11 @@ export default function Availability() {
                 ))}
               </View>
               <ScrollView contentContainerStyle={{ paddingBottom: spacing.xxxl }} showsVerticalScrollIndicator={false}>
-                {rooms.map((r) => (
+                {sortedRooms.map((r) => (
                   <View key={r.id} style={styles.row}>
                     <View style={[styles.roomCell, styles.stickyLeft]}>
                       <Text style={styles.roomNum}>{r.number}</Text>
-                      <Text style={styles.roomType}>{r.type}</Text>
+                      <Text style={styles.roomType}>{r.type} · F{r.floor}</Text>
                     </View>
                     {days.map((d) => {
                       const st = cellStatus(r.id, d);
@@ -147,4 +172,10 @@ const styles = StyleSheet.create({
   roomType: { fontSize: 10, color: colors.onSurfaceTertiary, marginTop: 2 },
   cell: { width: CELL_W, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: 2, borderRadius: 6 },
   cellText: { fontSize: 16, fontWeight: '700' },
+  sortRow: { flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.lg, paddingBottom: spacing.md, gap: spacing.sm, flexWrap: 'wrap' },
+  sortLabel: { fontSize: 11, fontWeight: '700', color: colors.onSurfaceTertiary, textTransform: 'uppercase', letterSpacing: 0.5, marginRight: 4 },
+  sortChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: radius.pill, backgroundColor: colors.surfaceSecondary, borderWidth: 1, borderColor: colors.border },
+  sortChipActive: { backgroundColor: colors.brandTertiary, borderColor: colors.brandPrimary },
+  sortChipText: { fontSize: 11, fontWeight: '700', color: colors.onSurfaceTertiary },
+  sortChipTextActive: { color: colors.brandPrimary },
 });
