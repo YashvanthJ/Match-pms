@@ -236,7 +236,7 @@ async function setRaw<T>(key: string, val: T) {
 // Migration helper: fill missing fields on old rooms/reservations/rate-plans
 function migrateRoom(r: any): Room {
   return {
-    id: r.id,
+    id: r.id || 'legacy-' + Math.random().toString(36).slice(2, 10),
     number: r.number || '',
     type: r.type || 'Single',
     status: r.status || 'clean',
@@ -252,7 +252,7 @@ function migrateRoom(r: any): Room {
 }
 function migrateRatePlan(r: any): RatePlan {
   return {
-    id: r.id,
+    id: r.id || 'legacy-' + Math.random().toString(36).slice(2, 10),
     code: r.code || '',
     name: r.name || '',
     description: r.description || '',
@@ -265,8 +265,8 @@ function migrateRatePlan(r: any): RatePlan {
 }
 function migrateReservation(r: any): Reservation {
   return {
-    id: r.id,
-    confirmationCode: r.confirmationCode,
+    id: r.id || 'legacy-' + Math.random().toString(36).slice(2, 10),
+    confirmationCode: r.confirmationCode || 'SMX-' + Math.floor(100000 + Math.random() * 900000),
     guestName: r.guestName || '',
     phone: r.phone || '',
     email: r.email || '',
@@ -378,7 +378,7 @@ export const db = {
         return rooms[idx];
       }
     }
-    const created: Room = migrateRoom({ id: uuid(), ...r });
+    const created: Room = migrateRoom({ ...r, id: r.id || uuid() });
     rooms.push(created);
     await setRaw('rooms', rooms);
     return created;
@@ -404,10 +404,10 @@ export const db = {
       }
     }
     const created: Reservation = migrateReservation({
-      id: uuid(),
-      confirmationCode: 'SMX-' + Math.floor(100000 + Math.random() * 900000),
-      createdAt: new Date().toISOString(),
       ...r,
+      id: r.id || uuid(),
+      confirmationCode: r.confirmationCode || 'SMX-' + Math.floor(100000 + Math.random() * 900000),
+      createdAt: r.createdAt || new Date().toISOString(),
     });
     list.push(created);
     await setRaw('reservations', list);
@@ -434,10 +434,10 @@ export const db = {
       }
     }
     const created: RatePlan = migrateRatePlan({
-      id: uuid(),
-      code: r.code || 'RP-' + Math.floor(1000 + Math.random() * 9000),
-      createdAt: new Date().toISOString(),
       ...r,
+      id: r.id || uuid(),
+      code: r.code || 'RP-' + Math.floor(1000 + Math.random() * 9000),
+      createdAt: r.createdAt || new Date().toISOString(),
     });
     list.push(created);
     await setRaw('ratePlans', list);
@@ -456,7 +456,7 @@ export const db = {
       const idx = list.findIndex((x) => x.id === r.id);
       if (idx >= 0) { list[idx] = { ...list[idx], ...r } as HouseAccount; await setRaw('houseAccounts', list); return list[idx]; }
     }
-    const created: HouseAccount = { id: uuid(), name: r.name || '', company: r.company, contact: r.contact, balance: r.balance ?? 0, notes: r.notes, createdAt: new Date().toISOString() };
+    const created: HouseAccount = { id: r.id || uuid(), name: r.name || '', company: r.company, contact: r.contact, balance: r.balance ?? 0, notes: r.notes, createdAt: new Date().toISOString() };
     list.push(created);
     await setRaw('houseAccounts', list);
     return created;
@@ -471,7 +471,7 @@ export const db = {
       const idx = list.findIndex((x) => x.id === r.id);
       if (idx >= 0) { list[idx] = { ...list[idx], ...r } as Reminder; await setRaw('reminders', list); return list[idx]; }
     }
-    const created: Reminder = { id: uuid(), title: r.title || '', description: r.description || '', dueDate: r.dueDate || '', read: !!r.read, priority: r.priority || 'medium', createdAt: new Date().toISOString() };
+    const created: Reminder = { id: r.id || uuid(), title: r.title || '', description: r.description || '', dueDate: r.dueDate || '', read: !!r.read, priority: r.priority || 'medium', createdAt: new Date().toISOString() };
     list.push(created);
     await setRaw('reminders', list);
     return created;
@@ -491,7 +491,7 @@ export const db = {
       const idx = list.findIndex((x) => x.id === r.id);
       if (idx >= 0) { list[idx] = { ...list[idx], ...r } as DNRGuest; await setRaw('dnr', list); return list[idx]; }
     }
-    const created: DNRGuest = { id: uuid(), name: r.name || '', reason: r.reason || '', phone: r.phone, email: r.email, active: r.active !== false, createdAt: new Date().toISOString() };
+    const created: DNRGuest = { id: r.id || uuid(), name: r.name || '', reason: r.reason || '', phone: r.phone, email: r.email, active: r.active !== false, createdAt: new Date().toISOString() };
     list.push(created);
     await setRaw('dnr', list);
     return created;
@@ -506,7 +506,12 @@ export const db = {
       const idx = list.findIndex((x) => x.id === r.id);
       if (idx >= 0) { list[idx] = { ...list[idx], ...r } as Shift; await setRaw('shifts', list); return list[idx]; }
     }
-    const created: Shift = { id: uuid(), userId: r.userId || '', userName: r.userName || '', startedAt: r.startedAt || new Date().toISOString(), openingDrawer: r.openingDrawer ?? 0, cashTransactions: 0, ...r } as Shift;
+    const created: Shift = {
+      userId: '', userName: '', openingDrawer: 0, cashTransactions: 0,
+      ...r,
+      id: r.id || uuid(),
+      startedAt: r.startedAt || new Date().toISOString(),
+    } as Shift;
     list.push(created);
     await setRaw('shifts', list);
     return created;

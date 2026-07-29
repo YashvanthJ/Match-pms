@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
   Modal,
@@ -102,6 +102,19 @@ export default function ReservationForm() {
   const room = useMemo(() => rooms.find((r) => r.id === roomId), [rooms, roomId]);
   const ratePlan = useMemo(() => ratePlans.find((r) => r.id === ratePlanId), [ratePlans, ratePlanId]);
 
+  // Refs guarantee save() reads the LATEST state even if the closure it was
+  // bound to on the sticky Save button is stale for any reason.
+  const roomIdRef = useRef(roomId);
+  const ratePlanIdRef = useRef(ratePlanId);
+  const guestNameRef = useRef(guestName);
+  const checkInRef = useRef(checkIn);
+  const checkOutRef = useRef(checkOut);
+  useEffect(() => { roomIdRef.current = roomId; }, [roomId]);
+  useEffect(() => { ratePlanIdRef.current = ratePlanId; }, [ratePlanId]);
+  useEffect(() => { guestNameRef.current = guestName; }, [guestName]);
+  useEffect(() => { checkInRef.current = checkIn; }, [checkIn]);
+  useEffect(() => { checkOutRef.current = checkOut; }, [checkOut]);
+
   // Auto-adjust checkOut when duration changes
   useEffect(() => {
     if (!checkIn) return;
@@ -132,18 +145,23 @@ export default function ReservationForm() {
   useEffect(() => { if (dnrMatch) setDnrFlag(true); }, [dnrMatch]);
 
   const validate = (): string | null => {
-    if (!guestName.trim()) return 'Guest name required';
-    if (!roomId) return 'Select a room';
-    if (!ratePlanId) return 'Select a rate plan';
-    if (!checkIn) return 'Check-in date required';
-    if (durationType !== 'day_use' && !checkOut) return 'Check-out date required';
-    if (durationType === 'nightly' && checkOut <= checkIn) return 'Check-out must be after check-in';
+    const gn = (guestNameRef.current || '').trim();
+    const rid = roomIdRef.current;
+    const rpid = ratePlanIdRef.current;
+    const ci = checkInRef.current;
+    const co = checkOutRef.current;
+    if (!gn) return 'Guest name required';
+    if (!rid) return 'Select a room';
+    if (!rpid) return 'Select a rate plan';
+    if (!ci) return 'Check-in date required';
+    if (durationType !== 'day_use' && !co) return 'Check-out date required';
+    if (durationType === 'nightly' && co <= ci) return 'Check-out must be after check-in';
     return null;
   };
 
   const buildPayload = (): Partial<Reservation> => ({
     id: editing?.id,
-    guestName: guestName.trim(),
+    guestName: (guestNameRef.current || '').trim(),
     phone: phone.trim(),
     email: email.trim(),
     address1, city, state, zip, country,
@@ -154,19 +172,19 @@ export default function ReservationForm() {
     guaranteeMethod,
     additionalGuests,
     vehicle: (vehicleMake || vehicleModel || vehiclePlate) ? { make: vehicleMake, model: vehicleModel, color: vehicleColor, plate: vehiclePlate } : undefined,
-    roomId,
-    roomNumber: room?.number || '',
+    roomId: roomIdRef.current,
+    roomNumber: rooms.find((r) => r.id === roomIdRef.current)?.number || '',
     durationType,
-    checkIn,
-    checkOut,
+    checkIn: checkInRef.current,
+    checkOut: checkOutRef.current,
     checkInTime,
     checkOutTime,
     adults: parseInt(adults) || 1,
     children: parseInt(children) || 0,
     pets: parseInt(pets) || 0,
     needsAssistance,
-    ratePlanId,
-    ratePlanName: ratePlan?.name || '',
+    ratePlanId: ratePlanIdRef.current,
+    ratePlanName: ratePlans.find((r) => r.id === ratePlanIdRef.current)?.name || '',
     nightlyRate: pricing.nightlyRate,
     totalAmount: pricing.grandTotal,
     taxes: pricing.totalTax,
