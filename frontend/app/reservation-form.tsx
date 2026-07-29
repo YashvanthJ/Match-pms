@@ -52,6 +52,7 @@ export default function ReservationForm() {
 
   const editing: Reservation | undefined = useMemo(() => reservations.find((r) => r.id === params.id), [reservations, params.id]);
   const [tab, setTab] = useState<Tab>((params.tab as Tab) || 'guest');
+  useEffect(() => { if (params.tab) setTab(params.tab as Tab); }, [params.tab]);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
 
   // Guest fields
@@ -109,10 +110,11 @@ export default function ReservationForm() {
     else if (durationType === 'nightly' && checkOut <= checkIn) setCheckOut(dayjs(checkIn).add(1, 'day').format('YYYY-MM-DD'));
   }, [durationType, checkIn]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Filter rate plans by matching type
+  // Filter rate plans by matching type (nightly reservations use walk_in rate plans)
+  const targetRatePlanType: RatePlanType = durationType === 'nightly' ? 'walk_in' : durationType;
   const compatibleRatePlans = useMemo(
-    () => ratePlans.filter((r) => r.active && r.type === durationType),
-    [ratePlans, durationType],
+    () => ratePlans.filter((r) => r.active && r.type === targetRatePlanType),
+    [ratePlans, targetRatePlanType],
   );
 
   // Pricing
@@ -482,7 +484,7 @@ export default function ReservationForm() {
 
       <Text style={styles.section}>Rate plan * <Text style={styles.sectionHint}>({durationType === 'day_use' ? 'Day Use' : durationType === 'weekly' ? 'Weekly' : 'Walk-In / Nightly'} plans)</Text></Text>
       {compatibleRatePlans.length === 0 ? (
-        <Text style={styles.helper}>No {durationType === 'day_use' ? 'Day Use' : durationType === 'weekly' ? 'Weekly' : 'Walk-In'} rate plans yet. Add one under Rate Plans.</Text>
+        <Text style={styles.helper}>No {targetRatePlanType === 'day_use' ? 'Day Use' : targetRatePlanType === 'weekly' ? 'Weekly' : 'Walk-In'} rate plans yet. Add one under Rate Plans.</Text>
       ) : (
         <View style={styles.pickerList}>
           {compatibleRatePlans.map((r) => (
