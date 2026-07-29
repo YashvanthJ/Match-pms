@@ -22,6 +22,7 @@ const NAV: Nav[] = [
   { label: 'Arrivals', route: '/arrivals', icon: 'log-in-outline' },
   { label: 'In House', route: '/inhouse', icon: 'people-outline' },
   { label: 'Departures', route: '/departures', icon: 'log-out-outline' },
+  { label: 'Recently Viewed', route: '/recently-viewed', icon: 'time-outline' },
   { label: 'Availability', route: '/availability', icon: 'bed-outline' },
   { label: 'Rooms', route: '/rooms', icon: 'key-outline' },
   { label: 'Rate Plans', route: '/rate-plans', icon: 'pricetag-outline' },

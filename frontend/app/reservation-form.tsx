@@ -34,6 +34,7 @@ import { useToast } from '@/src/components/Toast';
 import { currency, today as todayStr } from '@/src/utils/date';
 import { computePricing, folioBalance } from '@/src/utils/pricing';
 import { printDocument } from '@/src/utils/print';
+import { pushRecent } from '@/src/utils/recent';
 import { buildFolioHtml, buildFolioText, buildRegCardHtml, buildRegCardText } from '@/src/utils/documents';
 
 type Tab = 'guest' | 'stay' | 'folio';
@@ -54,6 +55,11 @@ export default function ReservationForm() {
   const [tab, setTab] = useState<Tab>((params.tab as Tab) || 'guest');
   useEffect(() => { if (params.tab) setTab(params.tab as Tab); }, [params.tab]);
   useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+
+  // Track "Recently Viewed" whenever we open an existing reservation
+  useEffect(() => {
+    if (params.id) { pushRecent(String(params.id)); }
+  }, [params.id]);
 
   // Guest fields
   const [guestName, setGuestName] = useState(editing?.guestName || '');

@@ -38,7 +38,7 @@ export default function InHouse() {
           renderItem={({ item }) => (
             <Pressable
               testID={`inhouse-${item.id}`}
-              onPress={() => router.push({ pathname: '/reservation-form', params: { id: item.id } })}
+              onPress={() => router.replace({ pathname: '/reservation-form', params: { id: item.id } })}
               style={styles.card}
             >
               <View style={styles.rowTop}>

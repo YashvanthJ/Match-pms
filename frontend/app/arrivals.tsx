@@ -63,7 +63,7 @@ export default function Arrivals() {
           title="No arrivals today"
           subtitle="New reservations arriving today will appear here."
           actionLabel="New Reservation"
-          onAction={() => router.push('/reservation-form')}
+          onAction={() => router.replace('/reservation-form')}
         />
       ) : (
         <FlatList

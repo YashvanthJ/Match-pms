@@ -42,7 +42,7 @@ export default function Rooms() {
   };
 
   const Btn = (
-    <Pressable onPress={() => router.push('/room-form')} testID="new-room-button" style={styles.headerBtn}>
+    <Pressable onPress={() => router.replace('/room-form')} testID="new-room-button" style={styles.headerBtn}>
       <Ionicons name="add" size={18} color={colors.onBrandPrimary} />
       <Text style={styles.headerBtnText}>Room</Text>
     </Pressable>
@@ -78,7 +78,7 @@ export default function Rooms() {
           title={rooms.length === 0 ? 'No rooms configured' : 'No rooms match filter'}
           subtitle={rooms.length === 0 ? 'Add your first room to start taking reservations.' : 'Try a different filter.'}
           actionLabel={rooms.length === 0 ? 'Add Room' : undefined}
-          onAction={rooms.length === 0 ? () => router.push('/room-form') : undefined}
+          onAction={rooms.length === 0 ? () => router.replace('/room-form') : undefined}
         />
       ) : (
         <FlatList
@@ -89,7 +89,7 @@ export default function Rooms() {
           renderItem={({ item }) => (
             <Pressable
               testID={`room-${item.id}`}
-              onPress={() => router.push({ pathname: '/room-form', params: { id: item.id } })}
+              onPress={() => router.replace({ pathname: '/room-form', params: { id: item.id } })}
               style={styles.card}
             >
               <View style={styles.rowTop}>

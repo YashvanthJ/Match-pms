@@ -55,7 +55,7 @@ export default function Availability() {
           title="No rooms configured"
           subtitle="Add rooms first to see availability."
           actionLabel="Add Room"
-          onAction={() => router.push('/room-form')}
+          onAction={() => router.replace('/room-form')}
         />
       ) : (
         <View style={{ flex: 1 }}>

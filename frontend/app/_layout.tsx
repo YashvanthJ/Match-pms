@@ -26,7 +26,14 @@ export default function RootLayout() {
       <SafeAreaProvider>
         <StoreProvider>
           <ToastProvider>
-            <Stack screenOptions={{ headerShown: false, animation: 'none' }} />
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'none',
+                // Detach previous screens so their DOM (and duplicate testIDs) go away
+                freezeOnBlur: true,
+              }}
+            />
           </ToastProvider>
         </StoreProvider>
       </SafeAreaProvider>

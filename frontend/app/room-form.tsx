@@ -54,7 +54,7 @@ export default function RoomForm() {
     });
     await refresh();
     toast.show(editing ? 'Room updated' : 'Room added', 'success');
-    router.back();
+    router.replace("/rooms");
   };
 
   const remove = async () => {
@@ -62,7 +62,7 @@ export default function RoomForm() {
     await db.deleteRoom(editing.id);
     await refresh();
     toast.show('Room deleted', 'info');
-    router.back();
+    router.replace("/rooms");
   };
 
   const totalTax = taxExempt ? 0 : (parseFloat(stateTax) || 0) + (parseFloat(cityTax) || 0) + (parseFloat(countyTax) || 0);

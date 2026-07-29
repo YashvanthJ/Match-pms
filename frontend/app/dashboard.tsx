@@ -15,6 +15,7 @@ import DaySummaryModal from '@/src/components/DaySummaryModal';
 import { colors, radius, shadow, spacing } from '@/src/theme';
 import { useStore } from '@/src/store/context';
 import { currency, fmtDateLong, isBetween, today } from '@/src/utils/date';
+import { getRecent, RecentEntry } from '@/src/utils/recent';
 
 type MetricProps = {
   label: string;
@@ -59,8 +60,12 @@ export default function Dashboard() {
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [showSummary, setShowSummary] = useState(false);
+  const [recent, setRecent] = useState<RecentEntry[]>([]);
 
-  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+  useFocusEffect(useCallback(() => {
+    refresh();
+    getRecent().then(setRecent);
+  }, [refresh]));
 
   const onRefresh = async () => {
     setRefreshing(true);
@@ -128,7 +133,7 @@ export default function Dashboard() {
         <Ionicons name="document-text-outline" size={18} color={colors.brandPrimary} />
       </Pressable>
       <Pressable
-        onPress={() => router.push('/reservation-form')}
+        onPress={() => router.replace('/reservation-form')}
         testID="new-reservation-header-button"
         style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.85 }]}
       >
@@ -163,6 +168,43 @@ export default function Dashboard() {
             </View>
           </View>
         </View>
+
+        {/* Recently Viewed strip */}
+        {(() => {
+          const recentRes = recent
+            .map((e) => reservations.find((r) => r.id === e.id))
+            .filter(Boolean)
+            .slice(0, 8) as typeof reservations;
+          if (recentRes.length === 0) return null;
+          return (
+            <View style={styles.recentWrap} testID="recent-strip">
+              <View style={styles.recentHeader}>
+                <Text style={styles.sectionTitle}>Recently Viewed</Text>
+                <Pressable onPress={() => router.push('/recently-viewed')} testID="recent-see-all">
+                  <Text style={styles.recentLink}>See all</Text>
+                </Pressable>
+              </View>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.recentRow}>
+                {recentRes.map((r) => (
+                  <Pressable
+                    key={r.id}
+                    onPress={() => router.replace({ pathname: '/reservation-form', params: { id: r.id } })}
+                    testID={`recent-chip-${r.id}`}
+                    style={styles.recentChip}
+                  >
+                    <View style={styles.recentChipHead}>
+                      <View style={[styles.recentDot, { backgroundColor: r.dnr ? colors.error : '#3B7DDD' }]} />
+                      <Text style={styles.recentRoom}>Rm {r.roomNumber || '—'}</Text>
+                    </View>
+                    <Text style={styles.recentName} numberOfLines={1}>{r.guestName || 'Unnamed'}</Text>
+                    <Text style={styles.recentCode}>{r.confirmationCode}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          );
+        })()}
+
 
         <Section title="House">
           <Metric testID="metric-inhouse" label="In House" value={String(stats.inHouse)} hint={`Stay Overs: ${stats.stayOvers} · Arrivals: ${stats.arrivalsTotal}`} icon="people-outline" onPress={() => router.push('/inhouse')} />
@@ -300,4 +342,21 @@ const styles = StyleSheet.create({
   },
   summaryCtaTitle: { fontSize: 14, fontWeight: '700', color: colors.onSurface },
   summaryCtaSub: { fontSize: 12, color: colors.onSurfaceTertiary, marginTop: 2 },
+  recentWrap: { marginTop: spacing.xl },
+  recentHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: spacing.md },
+  recentLink: { fontSize: 12, fontWeight: '700', color: colors.brandPrimary },
+  recentRow: { gap: spacing.sm, paddingRight: spacing.lg },
+  recentChip: {
+    width: 148,
+    padding: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceSecondary,
+    borderWidth: 1,
+    borderColor: colors.divider,
+  },
+  recentChipHead: { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 6 },
+  recentDot: { width: 8, height: 8, borderRadius: 4 },
+  recentRoom: { fontSize: 11, color: colors.onSurfaceTertiary, fontWeight: '700', letterSpacing: 0.4, textTransform: 'uppercase' },
+  recentName: { fontSize: 13, fontWeight: '700', color: colors.onSurface },
+  recentCode: { fontSize: 10, color: colors.onSurfaceTertiary, marginTop: 2 },
 });

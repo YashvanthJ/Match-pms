@@ -56,7 +56,7 @@ export default function Reservations() {
 
   const New = (
     <Pressable
-      onPress={() => router.push('/reservation-form')}
+      onPress={() => router.replace('/reservation-form')}
       testID="new-reservation-button"
       style={styles.headerBtn}
     >
@@ -109,7 +109,7 @@ export default function Reservations() {
           title="No reservations yet"
           subtitle="Create your first reservation to get started with StarMax-PMS."
           actionLabel="New Reservation"
-          onAction={() => router.push('/reservation-form')}
+          onAction={() => router.replace('/reservation-form')}
         />
       ) : (
         <FlatList
@@ -119,7 +119,7 @@ export default function Reservations() {
           ItemSeparatorComponent={() => <View style={{ height: spacing.md }} />}
           renderItem={({ item }) => (
             <Pressable
-              onPress={() => router.push({ pathname: '/reservation-form', params: { id: item.id } })}
+              onPress={() => router.replace({ pathname: '/reservation-form', params: { id: item.id } })}
               testID={`reservation-${item.id}`}
               style={styles.card}
             >
