@@ -1,0 +1,239 @@
+import React, { useCallback, useMemo, useState } from 'react';
+import {
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect, useRouter } from 'expo-router';
+
+import AppShell from '@/src/components/AppShell';
+import { colors, radius, shadow, spacing } from '@/src/theme';
+import { useStore } from '@/src/store/context';
+import { currency, fmtDateLong, isBetween, today } from '@/src/utils/date';
+
+type MetricProps = {
+  label: string;
+  value: string;
+  hint?: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  tint?: string;
+  onPress?: () => void;
+  testID?: string;
+};
+
+function Metric({ label, value, hint, icon, tint = colors.brandPrimary, onPress, testID }: MetricProps) {
+  return (
+    <Pressable
+      onPress={onPress}
+      testID={testID}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.85 }]}
+    >
+      <View style={styles.cardTopRow}>
+        <View style={[styles.iconWrap, { backgroundColor: tint + '22' }]}>
+          <Ionicons name={icon} size={18} color={tint} />
+        </View>
+        <Text style={styles.cardLabel} numberOfLines={1}>{label}</Text>
+      </View>
+      <Text style={styles.cardValue} numberOfLines={1}>{value}</Text>
+      {hint ? <Text style={styles.cardHint} numberOfLines={2}>{hint}</Text> : null}
+    </Pressable>
+  );
+}
+
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <View style={{ marginTop: spacing.xl }}>
+      <Text style={styles.sectionTitle}>{title}</Text>
+      <View style={styles.grid}>{children}</View>
+    </View>
+  );
+}
+
+export default function Dashboard() {
+  const { rooms, reservations, houseAccounts, reminders, refresh } = useStore();
+  const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+
+  useFocusEffect(useCallback(() => { refresh(); }, [refresh]));
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  };
+
+  const stats = useMemo(() => {
+    const t = today();
+    const totalRooms = rooms.length;
+    const oo = rooms.filter((r) => r.status === 'out_of_order' || r.status === 'maintenance').length;
+    const dirty = rooms.filter((r) => r.status === 'dirty').length;
+    const clean = rooms.filter((r) => r.status === 'clean').length;
+    const smoking = rooms.filter((r) => r.smoking).length;
+    const nonSmoking = rooms.filter((r) => !r.smoking).length;
+    const accessible = rooms.filter((r) => r.accessible).length;
+
+    const inHouseRes = reservations.filter(
+      (r) => r.status === 'checked_in' && isBetween(t, r.checkIn, r.checkOut),
+    );
+    const stayOvers = inHouseRes.filter((r) => r.checkIn !== t).length;
+    const arrivals = reservations.filter((r) => r.checkIn === t && r.status !== 'cancelled' && r.status !== 'no_show');
+    const arrivalsCheckedIn = arrivals.filter((r) => r.status === 'checked_in').length;
+    const departures = reservations.filter((r) => r.checkOut === t && (r.status === 'checked_in' || r.status === 'checked_out'));
+    const checkedOut = departures.filter((r) => r.status === 'checked_out').length;
+    const noShow = reservations.filter((r) => r.checkIn === t && r.status === 'no_show').length;
+
+    const sold = inHouseRes.length;
+    const available = Math.max(0, totalRooms - sold - oo);
+
+    const bookedToday = reservations.filter((r) => (r.createdAt || '').slice(0, 10) === t).length;
+    const advanceDepositsList = reservations.filter((r) => r.depositAmount > 0 && r.status === 'booked');
+    const depositsPaid = advanceDepositsList.filter((r) => r.depositPaid).length;
+    const depositsPending = advanceDepositsList.length - depositsPaid;
+
+    // Revenue: sum room revenue for in-house today
+    const roomRevenue = inHouseRes.reduce((acc, r) => acc + (r.nightlyRate || 0), 0);
+    const occupancy = totalRooms > 0 ? (sold / totalRooms) * 100 : 0;
+    const occWithoutOOO = totalRooms - oo > 0 ? (sold / (totalRooms - oo)) * 100 : 0;
+    const adr = sold > 0 ? roomRevenue / sold : 0;
+    const revpar = totalRooms > 0 ? roomRevenue / totalRooms : 0;
+
+    const unreadReminders = reminders.filter((r) => !r.read).length;
+
+    return {
+      totalRooms, oo, dirty, clean, smoking, nonSmoking, accessible,
+      inHouse: inHouseRes.length, stayOvers, arrivalsTotal: arrivals.length, arrivalsCheckedIn,
+      departuresTotal: departures.length, checkedOut,
+      sold, available, bookedToday,
+      depositsPaid, depositsPending, advanceDepositsTotal: advanceDepositsList.length,
+      noShow,
+      roomRevenue, occupancy, occWithoutOOO, adr, revpar,
+      houseAccountsCount: houseAccounts.length,
+      houseAccountRevenue: houseAccounts.reduce((a, x) => a + (x.balance || 0), 0),
+      unreadReminders,
+      remindersCount: reminders.length,
+    };
+  }, [rooms, reservations, houseAccounts, reminders]);
+
+  const NewResBtn = (
+    <Pressable
+      onPress={() => router.push('/reservation-form')}
+      testID="new-reservation-header-button"
+      style={({ pressed }) => [styles.headerBtn, pressed && { opacity: 0.85 }]}
+    >
+      <Ionicons name="add" size={18} color={colors.onBrandPrimary} />
+      <Text style={styles.headerBtnText}>New</Text>
+    </Pressable>
+  );
+
+  return (
+    <AppShell title="Dashboard" subtitle={fmtDateLong() + ' · Offline-ready'} rightAction={NewResBtn}>
+      <ScrollView
+        contentContainerStyle={{ padding: spacing.lg, paddingBottom: spacing.xxxl }}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={colors.brandPrimary} />}
+      >
+        {/* Hero KPI */}
+        <View style={styles.hero} testID="metric-occupancy">
+          <Text style={styles.heroLabel}>Occupancy</Text>
+          <Text style={styles.heroValue}>{stats.occupancy.toFixed(1)}%</Text>
+          <View style={styles.heroRow}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroSubLabel}>ADR</Text>
+              <Text style={styles.heroSubValue}>{currency(stats.adr)}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroSubLabel}>RevPAR</Text>
+              <Text style={styles.heroSubValue}>{currency(stats.revpar)}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.heroSubLabel}>Room Revenue</Text>
+              <Text style={styles.heroSubValue}>{currency(stats.roomRevenue)}</Text>
+            </View>
+          </View>
+        </View>
+
+        <Section title="House">
+          <Metric testID="metric-inhouse" label="In House" value={String(stats.inHouse)} hint={`Stay Overs: ${stats.stayOvers} · Arrivals: ${stats.arrivalsTotal}`} icon="people-outline" onPress={() => router.push('/inhouse')} />
+          <Metric testID="metric-departures" label="Departures" value={String(stats.departuresTotal)} hint={`Total: ${stats.departuresTotal} · Checked Out: ${stats.checkedOut}`} icon="log-out-outline" tint={colors.warning} onPress={() => router.push('/departures')} />
+          <Metric testID="metric-dirty" label="Dirty Rooms" value={String(stats.dirty)} hint={`Today: ${stats.dirty} · Rollover: 0`} icon="water-outline" tint={colors.error} onPress={() => router.push('/rooms')} />
+          <Metric testID="metric-ready" label="Ready Rooms" value={String(stats.clean)} hint={`Total: ${stats.clean} · Clean: ${stats.clean}`} icon="checkmark-done-outline" tint={colors.success} onPress={() => router.push('/rooms')} />
+        </Section>
+
+        <Section title="Bookings">
+          <Metric testID="metric-arrivals" label="Arrivals" value={String(stats.arrivalsTotal)} hint={`Total: ${stats.arrivalsTotal} · Checked In: ${stats.arrivalsCheckedIn}`} icon="log-in-outline" onPress={() => router.push('/arrivals')} />
+          <Metric testID="metric-noshow" label="No Show / Late Cancel" value={String(stats.noShow)} hint={' '} icon="close-circle-outline" tint={colors.error} onPress={() => router.push('/reservations')} />
+          <Metric testID="metric-deposits" label="Advance Deposits" value={String(stats.advanceDepositsTotal)} hint={`Paid: ${stats.depositsPaid} · Pending: ${stats.depositsPending}`} icon="cash-outline" tint={colors.warning} onPress={() => router.push('/reservations')} />
+          <Metric testID="metric-bookedtoday" label="Booked Today" value={String(stats.bookedToday)} hint={`Today: ${stats.bookedToday}`} icon="calendar-outline" onPress={() => router.push('/reservations')} />
+        </Section>
+
+        <Section title="Availability">
+          <Metric testID="metric-total" label="Total Rooms" value={String(stats.totalRooms)} icon="bed-outline" onPress={() => router.push('/availability')} />
+          <Metric testID="metric-oo" label="Out Of Order" value={String(stats.oo)} icon="construct-outline" tint={colors.warning} onPress={() => router.push('/rooms')} />
+          <Metric testID="metric-sold" label="Sold" value={String(stats.sold)} icon="lock-closed-outline" tint={colors.success} onPress={() => router.push('/inhouse')} />
+          <Metric testID="metric-available" label="Available" value={String(stats.available)} icon="lock-open-outline" onPress={() => router.push('/availability')} />
+        </Section>
+
+        <Section title="Rooms">
+          <Metric testID="metric-smoking" label="Smoking" value={String(stats.smoking)} icon="flame-outline" tint={colors.warning} />
+          <Metric testID="metric-nonsmoking" label="Non-Smoking" value={String(stats.nonSmoking)} icon="leaf-outline" tint={colors.success} />
+          <Metric testID="metric-accessible" label="Accessible" value={String(stats.accessible)} icon="accessibility-outline" />
+          <Metric testID="metric-maintenance" label="Maintenance" value={String(stats.oo)} icon="construct-outline" tint={colors.warning} />
+        </Section>
+
+        <Section title="Other Activity">
+          <Metric testID="metric-ha-revenue" label="House Account Revenue" value={currency(stats.houseAccountRevenue)} icon="wallet-outline" onPress={() => router.push('/house-accounts')} />
+          <Metric testID="metric-misc" label="Other Misc Revenue" value={currency(0)} hint="Reservation: $0.00 · Group: $0.00" icon="pie-chart-outline" />
+          <Metric testID="metric-ha" label="House Accounts" value={String(stats.houseAccountsCount)} icon="briefcase-outline" onPress={() => router.push('/house-accounts')} />
+          <Metric testID="metric-reminders" label="Reminders" value={String(stats.remindersCount)} hint={`Unread: ${stats.unreadReminders}`} icon="notifications-outline" tint={colors.warning} onPress={() => router.push('/reminders')} />
+        </Section>
+      </ScrollView>
+    </AppShell>
+  );
+}
+
+const styles = StyleSheet.create({
+  hero: {
+    backgroundColor: colors.brandPrimary,
+    borderRadius: radius.lg,
+    padding: spacing.lg,
+    ...shadow.raised,
+  },
+  heroLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 12, fontWeight: '600', letterSpacing: 0.5, textTransform: 'uppercase' },
+  heroValue: { color: '#FFF', fontSize: 44, fontWeight: '800', marginTop: 4 },
+  heroRow: { flexDirection: 'row', marginTop: spacing.md, gap: spacing.md },
+  heroSubLabel: { color: 'rgba(255,255,255,0.75)', fontSize: 10, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 0.4 },
+  heroSubValue: { color: '#FFF', fontSize: 15, fontWeight: '700', marginTop: 2 },
+  sectionTitle: { fontSize: 13, fontWeight: '700', color: colors.onSurfaceTertiary, textTransform: 'uppercase', letterSpacing: 0.6, marginBottom: spacing.md },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md },
+  card: {
+    width: '48%',
+    backgroundColor: colors.surfaceSecondary,
+    borderRadius: radius.md,
+    padding: spacing.md,
+    borderWidth: 1,
+    borderColor: colors.divider,
+  },
+  cardTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.sm, gap: spacing.sm },
+  iconWrap: {
+    width: 28,
+    height: 28,
+    borderRadius: radius.sm,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  cardLabel: { fontSize: 12, color: colors.onSurfaceTertiary, fontWeight: '600', flex: 1 },
+  cardValue: { fontSize: 24, fontWeight: '800', color: colors.onSurface },
+  cardHint: { fontSize: 11, color: colors.onSurfaceTertiary, marginTop: 4 },
+  headerBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: colors.brandPrimary,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 8,
+  },
+  headerBtnText: { color: colors.onBrandPrimary, fontWeight: '700', marginLeft: 4, fontSize: 13 },
+});
