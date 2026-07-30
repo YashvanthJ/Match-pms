@@ -1,4 +1,4 @@
-# StarMax-PMS — Product Requirements
+# MATCH-PMS — Product Requirements
 
 ## Product
 Offline-first hotel Property Management System (PMS) built with React Native +

@@ -38,7 +38,7 @@ export default function DaySummaryModal({
   preparedBy?: string;
 }) {
   const toast = useToast();
-  const [propertyName, setPropertyName] = useState('StarMax Property');
+  const [propertyName, setPropertyName] = useState('MATCH Property');
   const [emailTo, setEmailTo] = useState('');
 
   const summary = useMemo(
@@ -129,7 +129,7 @@ export default function DaySummaryModal({
                   value={propertyName}
                   onChangeText={setPropertyName}
                   style={styles.input}
-                  placeholder="StarMax Property"
+                  placeholder="MATCH Property"
                   placeholderTextColor={colors.muted}
                   testID="summary-property-name"
                 />

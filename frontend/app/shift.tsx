@@ -119,7 +119,7 @@ export default function ShiftScreen() {
             </>
           ) : (
             <>
-              <Text style={styles.p}>Start your shift with the exact amount of cash currently in the drawer. Any cash payments taken during the shift will be tracked automatically; at close, StarMax will compute your variance.</Text>
+              <Text style={styles.p}>Start your shift with the exact amount of cash currently in the drawer. Any cash payments taken during the shift will be tracked automatically; at close, MATCH will compute your variance.</Text>
               <Pressable onPress={() => { setDrawer('0'); setNotes(''); setOpenShiftVisible(true); }} style={styles.primary} testID="open-shift-button">
                 <Ionicons name="play-circle" size={16} color={colors.onBrandPrimary} />
                 <Text style={styles.primaryText}>Start shift</Text>

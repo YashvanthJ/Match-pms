@@ -6,7 +6,7 @@ const KEY_PREFIX = 'starmax_v1:';
 const KEYS = ['users', 'session', 'rooms', 'reservations', 'ratePlans', 'houseAccounts', 'reminders', 'initialized'];
 
 export type ExportEnvelope = {
-  app: 'StarMax-PMS';
+  app: 'MATCH-PMS';
   version: 1;
   exportedAt: string;
   data: Record<string, unknown>;
@@ -22,7 +22,7 @@ export async function exportAll(): Promise<ExportEnvelope> {
   const data: Record<string, unknown> = {};
   for (const [k, v] of entries) data[k] = v;
   return {
-    app: 'StarMax-PMS',
+    app: 'MATCH-PMS',
     version: 1,
     exportedAt: new Date().toISOString(),
     data,
@@ -36,8 +36,8 @@ export async function importAll(envelope: ExportEnvelope | string): Promise<{ ok
   } catch {
     return { ok: false, error: 'Invalid JSON.' };
   }
-  if (!env || env.app !== 'StarMax-PMS' || env.version !== 1 || !env.data) {
-    return { ok: false, error: 'Not a StarMax-PMS v1 export file.' };
+  if (!env || env.app !== 'MATCH-PMS' || env.version !== 1 || !env.data) {
+    return { ok: false, error: 'Not a MATCH-PMS v1 export file.' };
   }
   // Write each key
   const pairs: [string, string][] = [];

@@ -96,7 +96,7 @@ export default function AppShell({
               <Ionicons name="star" size={18} color={colors.onBrandPrimary} />
             </View>
             <View style={{ flex: 1, marginLeft: spacing.sm }}>
-              <Text style={styles.brand}>StarMax-PMS</Text>
+              <Text style={styles.brand}>MATCH-PMS</Text>
               <Text style={styles.brandSub}>Offline-first</Text>
             </View>
             <Pressable onPress={() => setOpen(false)} hitSlop={12} testID="close-sidebar-button">

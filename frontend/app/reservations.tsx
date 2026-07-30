@@ -107,7 +107,7 @@ export default function Reservations() {
           testID="reservations-empty"
           icon="calendar-outline"
           title="No reservations yet"
-          subtitle="Create your first reservation to get started with StarMax-PMS."
+          subtitle="Create your first reservation to get started with MATCH-PMS."
           actionLabel="New Reservation"
           onAction={() => router.replace('/reservation-form')}
         />

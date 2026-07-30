@@ -47,7 +47,7 @@ export default function Backup() {
       if (typeof navigator !== 'undefined' && navigator.share) {
         try {
           // @ts-ignore
-          await navigator.share({ title: 'StarMax-PMS Backup', text: payload });
+          await navigator.share({ title: 'MATCH-PMS Backup', text: payload });
           return;
         } catch {}
       }
@@ -56,7 +56,7 @@ export default function Backup() {
       return;
     }
     try {
-      await Share.share({ title: 'StarMax-PMS Backup', message: payload });
+      await Share.share({ title: 'MATCH-PMS Backup', message: payload });
     } catch {}
   };
 
@@ -89,7 +89,7 @@ export default function Backup() {
       toast.show('Create a backup first', 'error');
       return;
     }
-    const subject = encodeURIComponent('StarMax-PMS Backup');
+    const subject = encodeURIComponent('MATCH-PMS Backup');
     const body = encodeURIComponent(payload.length > 45000 ? payload.slice(0, 45000) + '\n\n[Truncated — attach the .json file if possible]' : payload);
     Linking.openURL(`mailto:?subject=${subject}&body=${body}`).catch(() => toast.show('Could not open mail app', 'error'));
   };
@@ -195,7 +195,7 @@ export default function Backup() {
               <Text style={styles.cardTitle}>Import</Text>
             </View>
             <Text style={styles.p}>
-              Restore from a StarMax-PMS backup. This <Text style={{ fontWeight: '700' }}>replaces</Text> the data currently on this device with the contents of the backup.
+              Restore from a MATCH-PMS backup. This <Text style={{ fontWeight: '700' }}>replaces</Text> the data currently on this device with the contents of the backup.
             </Text>
             <View style={styles.actionsRow}>
               {Platform.OS === 'web' ? (
@@ -218,7 +218,7 @@ export default function Backup() {
               value={importText}
               onChangeText={setImportText}
               multiline
-              placeholder='Paste backup JSON here… ({"app":"StarMax-PMS","version":1,…})'
+              placeholder='Paste backup JSON here… ({"app":"MATCH-PMS","version":1,…})'
               placeholderTextColor={colors.muted}
               style={styles.importInput}
               testID="backup-import-input"
@@ -232,7 +232,7 @@ export default function Backup() {
           <View style={styles.helpCard}>
             <Ionicons name="information-circle-outline" size={18} color={colors.brandPrimary} />
             <Text style={styles.helpText}>
-              StarMax-PMS runs entirely on-device. Backups let you move data between mobile devices and the Windows/Mac/Linux web version. Keep a copy off-device (email/cloud drive) as a safety net.
+              MATCH-PMS runs entirely on-device. Backups let you move data between mobile devices and the Windows/Mac/Linux web version. Keep a copy off-device (email/cloud drive) as a safety net.
             </Text>
           </View>
         </ScrollView>

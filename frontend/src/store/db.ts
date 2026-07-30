@@ -1,4 +1,4 @@
-// StarMax-PMS local (offline) data store, backed by AsyncStorage.
+// MATCH-PMS local (offline) data store, backed by AsyncStorage.
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 const KEY_PREFIX = 'starmax_v1:';

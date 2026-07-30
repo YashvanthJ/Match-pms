@@ -62,11 +62,11 @@ export default function LoginScreen() {
             <View style={styles.badge}>
               <Ionicons name="star" size={18} color={colors.onBrandPrimary} />
             </View>
-            <Text style={styles.brand}>StarMax-PMS</Text>
+            <Text style={styles.brand}>MATCH-PMS</Text>
           </View>
           <View>
             <Text style={styles.heroTitle}>Front desk,{'\n'}mission control.</Text>
-            <Text style={styles.heroSub}>Offline-first property management for boutique operators.</Text>
+            <Text style={styles.heroSub}>Offline-first property management system.</Text>
           </View>
         </SafeAreaView>
       </View>

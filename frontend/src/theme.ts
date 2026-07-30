@@ -1,4 +1,4 @@
-// StarMax-PMS design tokens
+// MATCH-PMS design tokens
 export const colors = {
   surface: '#F9F9F8',
   onSurface: '#1C1C1C',
